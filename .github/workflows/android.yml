@@ -34,6 +34,15 @@ jobs:
         run: |
           unzip LiveSupportAI-Android-MVP-v0.2.zip -d "$RUNNER_TEMP/project"
 
+      - name: Fix Java target compatibility
+        run: |
+          FILE=$(find "$RUNNER_TEMP/project" -path '*/app/build.gradle.kts' -print -quit)
+          if [ -z "$FILE" ]; then
+            echo "app/build.gradle.kts not found"
+            exit 1
+          fi
+          sed -i 's/VERSION_1_8/VERSION_17/g; s/jvmTarget = "1.8"/jvmTarget = "17"/g' "$FILE"
+          
       - name: Build APK
         run: |
           gradle -p "$RUNNER_TEMP/project/LiveSupportAI-Android-MVP-v0.2" :app:assembleDebug
